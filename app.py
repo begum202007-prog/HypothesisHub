@@ -1,27 +1,25 @@
 
 import streamlit as st
-import numpy as np
-import plotly.graph_objects as go
-from scipy import stats
+from calculations import perform_hypothesis_test
+from visualizations import create_distribution_graph
+from examples import EXAMPLES
 
-# ---------------- PAGE SETTINGS ----------------
-
+# PAGE CONFIGURATION
 st.set_page_config(
     page_title="HypothesisHub",
     page_icon="📊",
     layout="wide"
 )
 
-# ---------------- CUSTOM DESIGN ----------------
-
+# CUSTOM CSS
 st.markdown("""
 <style>
-.main {
+.stApp {
     background-color: #f5f7fc;
 }
 .hero {
-    background: linear-gradient(120deg, #142b52, #3157a4);
-    padding: 30px;
+    background: linear-gradient(120deg,#142b52,#3157a4);
+    padding: 35px;
     border-radius: 18px;
     color: white;
     text-align: center;
@@ -34,195 +32,154 @@ st.markdown("""
     color: #e5edff;
     font-size: 17px;
 }
-.section {
+div[data-testid="stMetric"] {
     background: white;
-    padding: 20px;
-    border-radius: 14px;
-    margin-top: 15px;
+    padding: 15px;
+    border-radius: 12px;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- HEADER ----------------
-
+# HEADER
 st.markdown("""
 <div class="hero">
-    <h1>📊 HypothesisHub</h1>
-    <p>Smart Statistical Hypothesis Testing Platform</p>
-    <p>Understand data. Test assumptions. Make decisions.</p>
+<h1>📊 HypothesisHub</h1>
+<p>Smart Statistical Hypothesis Testing Platform</p>
+<p>Understand Data • Test Assumptions • Make Decisions</p>
 </div>
 """, unsafe_allow_html=True)
 
 st.write("")
 
-st.markdown("""
-### Welcome to HypothesisHub
-
-HypothesisHub is an interactive statistical platform
-that helps students understand and perform hypothesis
-testing using Z-tests and T-tests.
-
-It provides calculations, graphs, explanations and
-real-life applications in one place.
-""")
-
-# ---------------- REAL LIFE APPLICATIONS ----------------
-
-st.header("🌍 Real-Life Applications")
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.subheader("🏥 Healthcare")
-    st.write(
-        "Testing whether the average recovery time "
-        "of patients has changed."
-    )
-
-with col2:
-    st.subheader("🎓 Education")
-    st.write(
-        "Checking whether a new teaching method "
-        "improves average student marks."
-    )
-
-with col3:
-    st.subheader("🏭 Manufacturing")
-    st.write(
-        "Checking whether products meet the "
-        "required average weight."
-    )
-
-col4, col5, col6 = st.columns(3)
-
-with col4:
-    st.subheader("🌾 Agriculture")
-    st.write(
-        "Studying whether a new farming method "
-        "changes average crop yield."
-    )
-
-with col5:
-    st.subheader("🏢 Business")
-    st.write(
-        "Testing whether average customer "
-        "spending has changed."
-    )
-
-with col6:
-    st.subheader("📋 Public Surveys")
-    st.write(
-        "Using sample information to study "
-        "a population."
-    )
-
-# ---------------- BASIC CONCEPTS ----------------
-
-st.header("📚 Understanding Hypothesis Testing")
-
-with st.expander("What is Hypothesis Testing?"):
-    st.write(
-        "Hypothesis testing is a statistical method "
-        "used to make decisions about a population "
-        "using sample data."
-    )
-
-with st.expander("Null Hypothesis (H₀)"):
-    st.write(
-        "The null hypothesis is the initial assumption "
-        "that there is no significant change or effect."
-    )
-
-with st.expander("Alternative Hypothesis (H₁)"):
-    st.write(
-        "The alternative hypothesis represents a "
-        "significant change or effect that we want to test."
-    )
-
-with st.expander("Significance Level (α)"):
-    st.write(
-        "It is the probability of rejecting a true "
-        "null hypothesis. Common values are 0.05 and 0.01."
-    )
-
-with st.expander("P-value"):
-    st.write(
-        "The p-value measures how unusual the observed "
-        "result would be if the null hypothesis were true."
-    )
-
-with st.expander("Standard Error"):
-    st.write(
-        "Standard error measures the estimated variation "
-        "of a sample mean from sample to sample."
-    )
-
-with st.expander("Degrees of Freedom"):
-    st.write(
-        "Degrees of freedom represent the number of "
-        "independent values available for estimating variation. "
-        "For a one-sample T-test, df = n - 1."
-    )
-
-# ---------------- TEST SELECTION ----------------
-
-st.header("🧮 Statistical Test Calculator")
-
-test_type = st.selectbox(
-    "Select Statistical Test",
-    ["Z-Test", "T-Test"]
+# NAVIGATION
+page = st.sidebar.radio(
+    "Navigation",
+    ["Home", "Test Calculator", "Real-Life Examples", "Learn Statistics", "About"]
 )
 
-tail = st.selectbox(
-    "Select Alternative Hypothesis",
-    [
-        "Two-tailed (mean is different)",
-        "Right-tailed (mean is greater)",
-        "Left-tailed (mean is smaller)"
-    ]
-)
+# HOME PAGE
+if page == "Home":
 
-st.info(
-    "Enter your sample information below. "
-    "The calculator will calculate the test statistic, "
-    "p-value and conclusion."
-)
+    st.title("Welcome to HypothesisHub")
 
-# ---------------- INPUTS ----------------
+    st.write("""
+    HypothesisHub is an interactive statistical learning
+    platform designed to perform hypothesis testing using
+    Z-tests and T-tests.
 
-col1, col2 = st.columns(2)
+    It helps students understand statistical concepts through
+    calculations, graphical representations and practical examples.
+    """)
 
-with col1:
-    population_mean = st.number_input(
-        "Hypothesized Population Mean (μ₀)",
-        value=50.0
+    st.header("🌍 Real-Life Applications")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.subheader("🏥 Healthcare")
+        st.write("Study average patient recovery time.")
+
+    with col2:
+        st.subheader("🎓 Education")
+        st.write("Evaluate changes in student performance.")
+
+    with col3:
+        st.subheader("🏭 Manufacturing")
+        st.write("Check average product weight.")
+
+    col4, col5, col6 = st.columns(3)
+
+    with col4:
+        st.subheader("🌾 Agriculture")
+        st.write("Study average crop production.")
+
+    with col5:
+        st.subheader("🏢 Business")
+        st.write("Analyze average customer spending.")
+
+    with col6:
+        st.subheader("📋 Public Surveys")
+        st.write("Study population trends using sample data.")
+
+    st.header("Why use HypothesisHub?")
+
+    st.markdown("""
+    - Perform statistical calculations automatically.
+    - Understand each calculation step by step.
+    - View statistical distribution graphs.
+    - Compare p-values and critical values.
+    - Explore educational real-life examples.
+    """)
+
+    st.info("Use the navigation menu to explore the application.")
+
+# CALCULATOR PAGE
+elif page == "Test Calculator":
+
+    st.title("🧮 Statistical Test Calculator")
+
+    st.write("Perform a one-sample Z-test or one-sample T-test.")
+
+    test_type = st.selectbox(
+        "Select Statistical Test",
+        ["Z-Test", "T-Test"]
     )
 
-    sample_mean = st.number_input(
-        "Sample Mean (x̄)",
-        value=55.0
+    tail_label = st.selectbox(
+        "Alternative Hypothesis",
+        [
+            "Two-tailed",
+            "Right-tailed",
+            "Left-tailed"
+        ]
     )
 
-    sample_size = st.number_input(
-        "Sample Size (n)",
-        min_value=2,
-        value=30,
-        step=1
-    )
+    tail_mapping = {
+        "Two-tailed": "two-tailed",
+        "Right-tailed": "right-tailed",
+        "Left-tailed": "left-tailed"
+    }
 
-with col2:
-    if test_type == "Z-Test":
-        spread = st.number_input(
-            "Population Standard Deviation (σ)",
-            min_value=0.001,
-            value=10.0
+    tail = tail_mapping[tail_label]
+
+    st.subheader("Enter Sample Information")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        population_mean = st.number_input(
+            "Hypothesized Population Mean (μ₀)",
+            value=50.0
         )
-    else:
-        spread = st.number_input(
-            "Sample Standard Deviation (s)",
-            min_value=0.001,
-            value=10.0
+
+        sample_mean = st.number_input(
+            "Sample Mean (x̄)",
+            value=55.0
         )
+
+    with col2:
+        sample_size = st.number_input(
+            "Sample Size (n)",
+            min_value=2,
+            value=30,
+            step=1
+        )
+
+        if test_type == "Z-Test":
+            standard_deviation = st.number_input(
+                "Population Standard Deviation (σ)",
+                min_value=0.001,
+                value=10.0
+            )
+            st.caption("Z-test requires known population standard deviation.")
+
+        else:
+            standard_deviation = st.number_input(
+                "Sample Standard Deviation (s)",
+                min_value=0.001,
+                value=10.0
+            )
+            st.caption("T-test uses sample standard deviation.")
 
     alpha = st.selectbox(
         "Significance Level (α)",
@@ -230,170 +187,281 @@ with col2:
         index=1
     )
 
-# ---------------- CALCULATION ----------------
+    st.divider()
 
-if st.button("Calculate Hypothesis Test", type="primary"):
+    if st.button("Calculate Result", type="primary"):
 
-    standard_error = spread / np.sqrt(sample_size)
+        try:
+            result = perform_hypothesis_test(
+                test_type=test_type,
+                population_mean=population_mean,
+                sample_mean=sample_mean,
+                standard_deviation=standard_deviation,
+                sample_size=int(sample_size),
+                alpha=alpha,
+                tail=tail
+            )
 
-    test_statistic = (
-        sample_mean - population_mean
-    ) / standard_error
+            st.header("📈 Statistical Results")
 
-    if test_type == "Z-Test":
-        distribution = stats.norm
-        degrees_of_freedom = None
-    else:
-        distribution = stats.t
-        degrees_of_freedom = sample_size - 1
+            c1, c2, c3 = st.columns(3)
 
-    if tail.startswith("Two"):
-        p_value = 2 * distribution.sf(abs(test_statistic))
-        critical_value = distribution.ppf(1 - alpha / 2)
+            c1.metric(
+                "Test Statistic",
+                f"{result['test_statistic']:.4f}"
+            )
 
-    elif tail.startswith("Right"):
-        p_value = distribution.sf(test_statistic)
-        critical_value = distribution.ppf(1 - alpha)
+            c2.metric(
+                "P-value",
+                f"{result['p_value']:.5f}"
+            )
 
-    else:
-        p_value = distribution.cdf(test_statistic)
-        critical_value = distribution.ppf(alpha)
+            c3.metric(
+                "Standard Error",
+                f"{result['standard_error']:.4f}"
+            )
 
-    if tail.startswith("Left"):
-        reject = test_statistic < critical_value
-    else:
-        reject = abs(test_statistic) > critical_value if tail.startswith("Two") else test_statistic > critical_value
+            if result["degrees_of_freedom"] is not None:
+                st.metric(
+                    "Degrees of Freedom",
+                    result["degrees_of_freedom"]
+                )
 
-    st.header("📈 Test Results")
+            st.write(
+                f"**Critical Value:** {result['critical_value']:.4f}"
+            )
 
-    col1, col2, col3 = st.columns(3)
+            st.subheader("Hypothesis Decision")
 
-    col1.metric("Test Statistic", f"{test_statistic:.4f}")
-    col2.metric("P-value", f"{p_value:.5f}")
-    col3.metric("Standard Error", f"{standard_error:.4f}")
+            if result["reject_null"]:
+                st.error(result["conclusion"])
+            else:
+                st.success(result["conclusion"])
 
-    if degrees_of_freedom is not None:
-        st.write(f"**Degrees of Freedom:** {degrees_of_freedom}")
+            st.write(result["interpretation"])
 
-    st.write(f"**Critical Value:** {critical_value:.4f}")
+            st.subheader("📊 Distribution Graph")
 
-    if reject:
-        st.error("Reject the Null Hypothesis (H₀)")
-        st.write(
-            "The result is statistically significant at "
-            f"the selected significance level α = {alpha}."
-        )
-    else:
-        st.success("Fail to Reject the Null Hypothesis (H₀)")
-        st.write(
-            "There is not enough statistical evidence "
-            "to reject the null hypothesis."
-        )
+            graph = create_distribution_graph(
+                test_type=test_type,
+                test_statistic=result["test_statistic"],
+                alpha=alpha,
+                tail=tail,
+                degrees_of_freedom=result["degrees_of_freedom"]
+            )
 
-    # ---------------- GRAPH ----------------
+            st.plotly_chart(graph, use_container_width=True)
 
-    st.subheader("📊 Statistical Distribution Graph")
+            st.subheader("📝 Step-by-Step Calculation")
 
-    x = np.linspace(-4, 4, 500)
+            st.markdown("**Step 1: State the hypotheses**")
 
-    if test_type == "Z-Test":
-        y = stats.norm.pdf(x)
-    else:
-        y = stats.t.pdf(x, df=degrees_of_freedom)
+            if tail == "two-tailed":
+                st.latex(r"H_0:\mu=\mu_0")
+                st.latex(r"H_1:\mu\ne\mu_0")
+            elif tail == "right-tailed":
+                st.latex(r"H_0:\mu=\mu_0")
+                st.latex(r"H_1:\mu>\mu_0")
+            else:
+                st.latex(r"H_0:\mu=\mu_0")
+                st.latex(r"H_1:\mu<\mu_0")
 
-    fig = go.Figure()
+            st.markdown("**Step 2: Calculate Standard Error**")
 
-    fig.add_trace(go.Scatter(
-        x=x,
-        y=y,
-        mode="lines",
-        name="Distribution"
-    ))
+            if test_type == "Z-Test":
+                st.latex(r"SE=\frac{\sigma}{\sqrt{n}}")
+            else:
+                st.latex(r"SE=\frac{s}{\sqrt{n}}")
 
-    fig.add_vline(
-        x=test_statistic,
-        line_dash="dash",
-        annotation_text="Test Statistic"
-    )
+            st.write(
+                f"SE = {standard_deviation} / √{sample_size} "
+                f"= {result['standard_error']:.4f}"
+            )
 
-    fig.add_vline(
-        x=critical_value,
-        line_dash="dot",
-        annotation_text="Critical Value"
-    )
+            st.markdown("**Step 3: Calculate Test Statistic**")
 
-    if tail.startswith("Two"):
-        fig.add_vline(
-            x=-critical_value,
-            line_dash="dot",
-            annotation_text="Lower Critical Value"
-        )
+            st.latex(
+                r"Test\ Statistic=\frac{\bar{x}-\mu_0}{SE}"
+            )
 
-    fig.update_layout(
-        title="Sampling Distribution",
-        xaxis_title="Test Statistic",
-        yaxis_title="Probability Density",
-        template="plotly_white"
-    )
+            st.write(
+                f"= ({sample_mean} - {population_mean}) / "
+                f"{result['standard_error']:.4f}"
+            )
 
-    st.plotly_chart(fig, use_container_width=True)
+            st.write(
+                f"= **{result['test_statistic']:.4f}**"
+            )
 
-    # ---------------- STEP BY STEP ----------------
+            st.markdown("**Step 4: Compare p-value with significance level**")
 
-    st.subheader("📝 Step-by-Step Explanation")
+            st.write(
+                f"P-value = {result['p_value']:.5f}"
+            )
 
-    st.write("**Step 1: State the hypotheses**")
+            st.write(f"α = {alpha}")
 
-    if tail.startswith("Two"):
-        st.latex(r"H_0: \mu = \mu_0")
-        st.latex(r"H_1: \mu \ne \mu_0")
-    elif tail.startswith("Right"):
-        st.latex(r"H_0: \mu = \mu_0")
-        st.latex(r"H_1: \mu > \mu_0")
-    else:
-        st.latex(r"H_0: \mu = \mu_0")
-        st.latex(r"H_1: \mu < \mu_0")
+            if result["p_value"] <= alpha:
+                st.write("P-value ≤ α, so reject H₀.")
+            else:
+                st.write("P-value > α, so fail to reject H₀.")
 
-    st.write("**Step 2: Calculate Standard Error**")
-    st.latex(
-        r"SE = \frac{\text{Standard Deviation}}{\sqrt{n}}"
-    )
-    st.write(f"SE = {spread} / √{sample_size} = {standard_error:.4f}")
+            st.markdown("**Step 5: Final Conclusion**")
+            st.write(result["interpretation"])
 
-    st.write("**Step 3: Calculate Test Statistic**")
-    st.latex(
-        r"\text{Test Statistic} = "
-        r"\frac{\bar{x}-\mu_0}{SE}"
-    )
+            st.caption(
+                "Failing to reject H₀ does not prove that H₀ is true."
+            )
+
+        except Exception as error:
+            st.error(f"Calculation error: {error}")
+
+# EXAMPLES PAGE
+elif page == "Real-Life Examples":
+
+    st.title("🌍 Real-Life Statistical Examples")
+
     st.write(
-        f"= ({sample_mean} - {population_mean}) "
-        f"/ {standard_error:.4f} "
-        f"= {test_statistic:.4f}"
+        "Explore how hypothesis testing can be applied "
+        "in different fields."
     )
 
-    st.write("**Step 4: Compare the p-value with α**")
-    st.write(
-        f"P-value = {p_value:.5f}, α = {alpha}"
+    for example in EXAMPLES:
+
+        with st.expander(example["title"]):
+
+            st.write("**Test:**", example["test"])
+            st.write("**Scenario:**", example["scenario"])
+            st.write("**Explanation:**", example["explanation"])
+
+            st.write(
+                "**Hypothesized Mean:**",
+                example["population_mean"]
+            )
+
+            st.write("**Sample Mean:**", example["sample_mean"])
+            st.write("**Standard Deviation:**",
+                     example["standard_deviation"])
+            st.write("**Sample Size:**", example["sample_size"])
+
+            if st.button(
+                "Calculate this example",
+                key=example["title"]
+            ):
+
+                result = perform_hypothesis_test(
+                    test_type=example["test"],
+                    population_mean=example["population_mean"],
+                    sample_mean=example["sample_mean"],
+                    standard_deviation=example["standard_deviation"],
+                    sample_size=example["sample_size"],
+                    alpha=0.05,
+                    tail=example["tail"]
+                )
+
+                st.write(
+                    f"Test Statistic: {result['test_statistic']:.4f}"
+                )
+
+                st.write(f"P-value: {result['p_value']:.5f}")
+
+                if result["reject_null"]:
+                    st.error(result["conclusion"])
+                else:
+                    st.success(result["conclusion"])
+
+    st.caption(
+        "All example values are illustrative and are not actual research data."
     )
 
-    st.write("**Step 5: Final Decision**")
-    if reject:
-        st.write(
-            "Since p-value ≤ α, reject H₀."
-        )
-    else:
-        st.write(
-            "Since p-value > α, fail to reject H₀."
-        )
+# LEARNING PAGE
+elif page == "Learn Statistics":
 
-# ---------------- FOOTER ----------------
+    st.title("📚 Learn Statistical Concepts")
 
+    concepts = {
+        "Hypothesis Testing":
+            "A statistical method used to make decisions about a population using sample data.",
+
+        "Null Hypothesis (H₀)":
+            "The initial assumption, usually stating that there is no significant difference or effect.",
+
+        "Alternative Hypothesis (H₁)":
+            "The statement that represents a difference or effect being investigated.",
+
+        "Significance Level (α)":
+            "The chosen threshold for deciding whether evidence is statistically significant.",
+
+        "P-value":
+            "The probability, assuming H₀ is true, of observing a result at least as extreme as the one obtained.",
+
+        "Standard Error":
+            "The estimated standard deviation of the sampling distribution of the sample mean.",
+
+        "Critical Value":
+            "The cutoff value separating the rejection region from the non-rejection region.",
+
+        "Degrees of Freedom":
+            "For a one-sample T-test, degrees of freedom equal sample size minus one."
+    }
+
+    for title, description in concepts.items():
+        with st.expander(title):
+            st.write(description)
+
+    st.subheader("Difference Between Z-test and T-test")
+
+    st.table({
+        "Z-Test": [
+            "Population standard deviation is known",
+            "Uses standard normal distribution",
+            "Uses Z statistic"
+        ],
+        "T-Test": [
+            "Population standard deviation is unknown",
+            "Uses Student's t-distribution",
+            "Uses T statistic"
+        ]
+    })
+
+# ABOUT PAGE
+elif page == "About":
+
+    st.title("About HypothesisHub")
+
+    st.write("""
+    HypothesisHub is an educational project developed
+    to make statistical hypothesis testing easier
+    and more interactive.
+
+    The platform focuses on one-sample Z-tests and
+    one-sample T-tests.
+
+    It combines mathematical calculations, graphs,
+    explanations and practical examples in one application.
+    """)
+
+    st.subheader("Technologies Used")
+
+    st.markdown("""
+    - Python
+    - Streamlit
+    - NumPy
+    - SciPy
+    - Plotly
+    - GitHub
+    """)
+
+    st.info(
+        "HypothesisHub is an educational tool. "
+        "Results depend on the accuracy of the supplied data "
+        "and the assumptions of the selected statistical test."
+    )
+
+# FOOTER
 st.divider()
 
-st.markdown("""
-<div style="text-align:center; color:gray;">
-    <h4>HypothesisHub</h4>
-    <p>Learn Statistics Through Interactive Testing</p>
-    <p>Developed as an Educational Project</p>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    "<center>📊 HypothesisHub | Interactive Statistical Learning Platform</center>",
+    unsafe_allow_html=True
+)
