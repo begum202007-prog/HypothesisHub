@@ -465,3 +465,180 @@ st.markdown(
     "<center>📊 HypothesisHub | Interactive Statistical Learning Platform</center>",
     unsafe_allow_html=True
 )
+
+
+# ==========================================
+# CSV DATA ANALYSIS MODULE
+# ==========================================
+
+import pandas as pd
+import streamlit as st
+import numpy as np
+import scipy.stats as stats
+
+st.markdown("---")
+st.header("📂 CSV Data Analysis")
+st.write(
+    "Upload your dataset and perform statistical "
+    "analysis automatically."
+)
+
+uploaded_file = st.file_uploader(
+    "Upload CSV File",
+    type=["csv"],
+    key="hypothesis_csv"
+)
+
+if uploaded_file is not None:
+    try:
+        df = pd.read_csv(uploaded_file)
+
+        st.success("CSV uploaded successfully!")
+
+        st.subheader("📊 Dataset Preview")
+        st.dataframe(df.head(20), use_container_width=True)
+
+        numeric_columns = df.select_dtypes(
+            include=np.number
+        ).columns.tolist()
+
+        if not numeric_columns:
+            st.warning(
+                "No numerical columns found in this CSV."
+            )
+        else:
+            selected_column = st.selectbox(
+                "Select Numerical Column",
+                numeric_columns
+            )
+
+            data = pd.to_numeric(
+                df[selected_column],
+                errors="coerce"
+            ).dropna()
+
+            st.write("Number of valid observations:", len(data))
+
+            if len(data) >= 2:
+                st.subheader("📈 Data Summary")
+
+                col1, col2, col3 = st.columns(3)
+
+                col1.metric("Mean", f"{data.mean():.3f}")
+                col2.metric("Std. Deviation", f"{data.std(ddof=1):.3f}")
+                col3.metric("Sample Size", len(data))
+
+                st.line_chart(data.reset_index(drop=True))
+
+                st.subheader("🧪 Hypothesis Test")
+
+                test_type = st.selectbox(
+                    "Choose Statistical Test",
+                    ["One-Sample T-Test",
+                     "One-Sample Z-Test"]
+                )
+
+                population_mean = st.number_input(
+                    "Hypothesized Population Mean",
+                    value=50.0
+                )
+
+                alpha = st.selectbox(
+                    "Significance Level",
+                    [0.01, 0.05, 0.10],
+                    index=1
+                )
+
+                if test_type == "One-Sample T-Test":
+                    statistic, p_value = stats.ttest_1samp(
+                        data, population_mean
+                    )
+
+                    df_value = len(data) - 1
+                    critical = stats.t.ppf(
+                        1 - alpha / 2, df_value
+                    )
+
+                    test_name = "T-Test"
+
+                else:
+                    population_sd = st.number_input(
+                        "Known Population Standard Deviation",
+                        min_value=0.000001,
+                        value=5.0
+                    )
+
+                    statistic = (
+                        data.mean() - population_mean
+                    ) / (
+                        population_sd / np.sqrt(len(data))
+                    )
+
+                    p_value = 2 * stats.norm.sf(
+                        abs(statistic)
+                    )
+
+                    critical = stats.norm.ppf(
+                        1 - alpha / 2
+                    )
+
+                    test_name = "Z-Test"
+
+                if st.button("Calculate Result"):
+                    st.subheader("📋 Test Results")
+
+                    st.metric(
+                        "Test Statistic",
+                        f"{statistic:.4f}"
+                    )
+
+                    st.metric(
+                        "P-Value",
+                        f"{p_value:.6f}"
+                    )
+
+                    st.metric(
+                        "Critical Value",
+                        f"±{critical:.4f}"
+                    )
+
+                    if p_value < alpha:
+                        conclusion = (
+                            "Reject the Null Hypothesis (H₀)."
+                        )
+                    else:
+                        conclusion = (
+                            "Fail to Reject the Null Hypothesis (H₀)."
+                        )
+
+                    st.success(conclusion)
+
+                    st.info(
+                        f"{test_name}: At significance level "
+                        f"{alpha}, the result is based on "
+                        f"the uploaded dataset."
+                    )
+
+                    report = (
+                        f"Test: {test_name}\n"
+                        f"Sample Size: {len(data)}\n"
+                        f"Sample Mean: {data.mean():.4f}\n"
+                        f"Test Statistic: {statistic:.4f}\n"
+                        f"P-Value: {p_value:.6f}\n"
+                        f"Critical Value: ±{critical:.4f}\n"
+                        f"Conclusion: {conclusion}"
+                    )
+
+                    st.download_button(
+                        "⬇️ Download Analysis Report",
+                        report,
+                        file_name="hypothesis_report.txt"
+                    )
+
+            else:
+                st.warning(
+                    "At least two valid numerical observations are required."
+                )
+
+    except Exception as error:
+        st.error(f"Unable to process CSV: {error}")
